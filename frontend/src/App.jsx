@@ -25,7 +25,7 @@ function AppContent() {
   const { user, logout } = useAuth()
   const location = useLocation()
   const [authOpen, setAuthOpen] = useState(false)
-  const [dashboardOpen, setDashboardOpen] = useState(false)
+  const [dashboardOpen, setDashboardOpen] = useState(new URLSearchParams(window.location.search).has('painel'))
 
   const isBare = BARE_ROUTES.includes(location.pathname)
 

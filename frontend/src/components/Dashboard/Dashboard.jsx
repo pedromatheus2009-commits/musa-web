@@ -15,6 +15,7 @@ import MeuBau from './tabs/MeuBau'
 import AdminBau from './tabs/AdminBau'
 import Assinatura from './tabs/Assinatura'
 import styles from './Dashboard.module.css'
+import Platform, { platformTabs } from './platform/Platform'
 
 const USER_TABS = [
   { id: 'profile', label: 'Meu Perfil', icon: '👤' },
@@ -24,6 +25,7 @@ const USER_TABS = [
 ]
 
 const ADMIN_TABS = [
+  ...platformTabs,
   { id: 'eventos', label: 'Oficinas & Eventos', icon: '🎟', adminOnly: true },
   { id: 'indicadores', label: 'Indicadores', icon: '📊', adminOnly: true },
   { id: 'modbau', label: 'Moderar Baú', icon: '🛒', adminOnly: true },
@@ -39,24 +41,48 @@ const ADMIN_TABS = [
 
 export default function Dashboard({ onClose, onOpenAnnounce }) {
   const { user } = useAuth()
-  const [tab, setTab] = useState(user?.isAdmin ? 'eventos' : 'profile')
+  const [tab, setTab] = useState(
+    user?.isAdmin
+      ? new URLSearchParams(window.location.search).get('painel') ===
+        'conversas'
+        ? 'conversas'
+        : 'hoje'
+      : 'profile',
+  )
   const [profile, setProfile] = useState(undefined)
   const [loadingProfile, setLoadingProfile] = useState(true)
+  const [dirty, setDirty] = useState(false)
+  const leave = () =>
+    !dirty ||
+    window.confirm(
+      'Você tem orientações não salvas. Sair e descartar essas alterações?',
+    )
+  const navigate = (id) => {
+    if (id === tab) return
+    if (leave()) {
+      setDirty(false)
+      setTab(id)
+    }
+  }
+  const close = () => {
+    if (leave()) onClose()
+  }
 
   const TABS = user?.isAdmin ? ADMIN_TABS : USER_TABS
 
   useEffect(() => {
-    profilesService.getMe()
+    profilesService
+      .getMe()
       .then(setProfile)
       .catch(() => setProfile(null))
       .finally(() => setLoadingProfile(false))
   }, [])
 
   useEffect(() => {
-    const handler = (e) => e.key === 'Escape' && onClose()
+    const handler = (e) => e.key === 'Escape' && close()
     window.addEventListener('keydown', handler)
     return () => window.removeEventListener('keydown', handler)
-  }, [onClose])
+  }, [onClose, dirty])
 
   return (
     <div className={styles.overlay}>
@@ -69,7 +95,9 @@ export default function Dashboard({ onClose, onOpenAnnounce }) {
           {user?.isAdmin && <span className={styles.adminBadge}>Admin</span>}
           <Avatar name={user?.nome} size={30} />
           <span className={styles.userName}>{user?.nome}</span>
-          <button className={styles.closeBtn} onClick={onClose}>← Voltar ao site</button>
+          <button className={styles.closeBtn} onClick={close}>
+            ← Voltar ao site
+          </button>
         </div>
       </div>
 
@@ -79,7 +107,7 @@ export default function Dashboard({ onClose, onOpenAnnounce }) {
             <button
               key={t.id}
               className={`${styles.mobileTab} ${tab === t.id ? styles.active : ''}`}
-              onClick={() => setTab(t.id)}
+              onClick={() => navigate(t.id)}
             >
               {t.icon} {t.label}
             </button>
@@ -93,7 +121,7 @@ export default function Dashboard({ onClose, onOpenAnnounce }) {
             <button
               key={t.id}
               className={`${styles.navItem} ${tab === t.id ? styles.active : ''} ${t.adminOnly ? styles.adminItem : ''}`}
-              onClick={() => setTab(t.id)}
+              onClick={() => navigate(t.id)}
             >
               <span className={styles.navIcon}>{t.icon}</span>
               {t.label}
@@ -106,11 +134,23 @@ export default function Dashboard({ onClose, onOpenAnnounce }) {
             <div className={styles.loading}>Carregando...</div>
           ) : (
             <>
-              {tab === 'profile' && (
-                profile === null
-                  ? <CreateProfile onProfileCreated={setProfile} />
-                  : <EditProfile profile={profile} onProfileUpdated={setProfile} />
+              {user?.isAdmin && platformTabs.some((t) => t.id === tab) && (
+                <Platform
+                  key={tab}
+                  tab={tab}
+                  onNavigate={navigate}
+                  onDirtyChange={setDirty}
+                />
               )}
+              {tab === 'profile' &&
+                (profile === null ? (
+                  <CreateProfile onProfileCreated={setProfile} />
+                ) : (
+                  <EditProfile
+                    profile={profile}
+                    onProfileUpdated={setProfile}
+                  />
+                ))}
               {tab === 'posts' && <MyPosts profile={profile} />}
               {tab === 'meubau' && <MeuBau />}
               {tab === 'assinatura' && <Assinatura />}
