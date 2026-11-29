@@ -1,3 +1,4 @@
+import { uploadFile } from './upload.service'
 import api from './api'
 
 export const bauService = {
@@ -10,13 +11,12 @@ export const bauService = {
   atualizar: (id, data) => api.put(`/bau/${id}`, data).then((r) => r.data),
   marcarVendido: (id) => api.put(`/bau/${id}/vendido`).then((r) => r.data),
   remover: (id) => api.delete(`/bau/${id}`),
-  uploadFoto: (file) => {
-    const fd = new FormData()
-    fd.append('imagem', file)
-    return api.post('/upload/post-image', fd).then((r) => r.data)
-  },
+  uploadFoto: (file) => uploadFile(file, 'post-image'),
   // admin
-  listAdmin: (status) => api.get('/bau/admin/lista', { params: status ? { status } : {} }).then((r) => r.data),
+  listAdmin: (status) =>
+    api
+      .get('/bau/admin/lista', { params: status ? { status } : {} })
+      .then((r) => r.data),
   aprovar: (id) => api.put(`/bau/${id}/aprovar`).then((r) => r.data),
   recusar: (id) => api.put(`/bau/${id}/recusar`).then((r) => r.data),
 }

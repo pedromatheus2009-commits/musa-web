@@ -1,3 +1,4 @@
+import { uploadFile } from '../../../services/upload.service'
 import { useEffect, useState } from 'react'
 import api from '../../../services/api'
 import './platform.css'
@@ -373,11 +374,9 @@ function Assistant({ data, run, onDirtyChange }) {
                     run(async () => {
                       if (file.size > 8 * 1024 * 1024)
                         throw Error('O áudio deve ter até 8 MB.')
-                      const r = await api.post(
-                        apiPath('assistant/transcribe'),
-                        file,
-                        { headers: { 'Content-Type': file.type } },
-                      )
+                      const r = {
+                        data: await uploadFile(file, 'assistant-audio'),
+                      }
                       change(
                         'instructions',
                         [config.instructions, r.data.text]
@@ -627,11 +626,9 @@ function Assistant({ data, run, onDirtyChange }) {
                     run(async () => {
                       if (file.size > 8 * 1024 * 1024)
                         throw Error('O áudio deve ter até 8 MB.')
-                      const r = await api.post(
-                        apiPath('assistant/transcribe'),
-                        file,
-                        { headers: { 'Content-Type': file.type } },
-                      )
+                      const r = {
+                        data: await uploadFile(file, 'assistant-audio'),
+                      }
                       setQuestion(r.data.text)
                     }, 'Áudio transcrito. Você pode revisar antes de testar.')
                 }}

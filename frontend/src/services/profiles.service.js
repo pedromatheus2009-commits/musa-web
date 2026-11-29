@@ -1,3 +1,4 @@
+import { uploadFile } from './upload.service'
 import api from './api'
 
 export const profilesService = {
@@ -7,9 +8,5 @@ export const profilesService = {
   create: (data) => api.post('/profiles', data).then((r) => r.data),
   update: (id, data) => api.put(`/profiles/${id}`, data).then((r) => r.data),
   remove: (id) => api.delete(`/profiles/${id}`),
-  uploadAvatar: (file) => {
-    const form = new FormData()
-    form.append('foto', file)
-    return api.post('/upload/avatar', form, { headers: { 'Content-Type': 'multipart/form-data' } }).then((r) => r.data)
-  },
+  uploadAvatar: (file) => uploadFile(file, 'avatar'),
 }
