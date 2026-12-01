@@ -16,8 +16,10 @@ import AdminBau from './tabs/AdminBau'
 import Assinatura from './tabs/Assinatura'
 import styles from './Dashboard.module.css'
 import Platform, { platformTabs } from './platform/Platform'
+import AccountSecurity from './tabs/AccountSecurity'
 
 const USER_TABS = [
+  { id: 'account', label: 'Minha conta', icon: '⚙' },
   { id: 'profile', label: 'Meu Perfil', icon: '👤' },
   { id: 'posts', label: 'Publicações', icon: '📝' },
   { id: 'meubau', label: 'Meu Baú', icon: '🛍' },
@@ -26,6 +28,7 @@ const USER_TABS = [
 
 const ADMIN_TABS = [
   ...platformTabs,
+  { id: 'account', label: 'Minha conta', icon: '⚙' },
   { id: 'eventos', label: 'Oficinas & Eventos', icon: '🎟', adminOnly: true },
   { id: 'indicadores', label: 'Indicadores', icon: '📊', adminOnly: true },
   { id: 'modbau', label: 'Moderar Baú', icon: '🛒', adminOnly: true },
@@ -39,7 +42,7 @@ const ADMIN_TABS = [
   { id: 'assinatura', label: 'Assinatura', icon: '♥' },
 ]
 
-export default function Dashboard({ onClose, onOpenAnnounce }) {
+export default function Dashboard({ onClose, onOpenAnnounce, onPasswordChanged }) {
   const { user } = useAuth()
   const [tab, setTab] = useState(
     user?.isAdmin
@@ -134,6 +137,7 @@ export default function Dashboard({ onClose, onOpenAnnounce }) {
             <div className={styles.loading}>Carregando...</div>
           ) : (
             <>
+              {tab === 'account' && <AccountSecurity onPasswordChanged={onPasswordChanged} />}
               {user?.isAdmin && platformTabs.some((t) => t.id === tab) && (
                 <Platform
                   key={tab}

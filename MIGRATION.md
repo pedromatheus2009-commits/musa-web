@@ -14,6 +14,10 @@ Verificado no navegador em 30/11/2026: login administrativo, visão Hoje na Musa
 
 Verificação local do gateway: `node --test frontend/tests/previewGateway.test.js`. Build: `npm run build` na pasta `frontend`.
 
+## Minha conta
+
+A aba Minha conta permite alterar a senha usando a senha atual. Ao salvar, o painel encerra a sessão e abre o login com a confirmação; a API também invalida sessões de outros aparelhos. A implantação da API com sessões vinculadas à senha exige um novo login para sessões antigas, sem modificar a senha cadastrada. Recuperação por e-mail permanece indisponível até configurar o remetente e o serviço de envio. Publicar a API com `/auth/change-password` antes deste frontend; detalhes e testes em `deployment/ACCOUNT_ACCESS.md` no repositório da API.
+
 ## Configuração de publicação
 
 - Preservar `VITE_API_URL=https://api.musacasa.com.br/api` após validar domínio/API nova.

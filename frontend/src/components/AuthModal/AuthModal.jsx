@@ -5,7 +5,7 @@ import api from '../../services/api'
 import Selo from '../brand/Selo'
 import styles from './AuthModal.module.css'
 
-function AuthModal({ isOpen, onClose }) {
+function AuthModal({ isOpen, onClose, notice }) {
   const { login, register } = useAuth()
   // view: 'login' | 'register' | 'forgot' | 'forgot-sent'
   const [view, setView] = useState('login')
@@ -79,6 +79,7 @@ function AuthModal({ isOpen, onClose }) {
 
             {(view === 'login' || view === 'register') && (
               <form className={styles.form} onSubmit={handleSubmit}>
+                {notice && view === 'login' && <p role="status">{notice}</p>}
                 {view === 'register' && (
                   <div className="form-group">
                     <label>Nome completo</label>
@@ -131,7 +132,7 @@ function AuthModal({ isOpen, onClose }) {
             {view === 'forgot-sent' && (
               <div className={styles.sentBox}>
                 <div className={styles.sentIcon}><Selo kind="heart" size={40} /></div>
-                <h3 className={styles.sentTitle}>Email enviado!</h3>
+                <h3 className={styles.sentTitle}>Confira seu e-mail</h3>
                 <p className={styles.sentDesc}>
                   Se este email estiver cadastrado, você receberá um link em instantes. Verifique sua caixa de entrada.
                 </p>

@@ -25,6 +25,7 @@ function AppContent() {
   const { user, logout } = useAuth()
   const location = useLocation()
   const [authOpen, setAuthOpen] = useState(false)
+  const [authNotice, setAuthNotice] = useState('')
   const [dashboardOpen, setDashboardOpen] = useState(new URLSearchParams(window.location.search).has('painel'))
 
   const isBare = BARE_ROUTES.includes(location.pathname)
@@ -34,6 +35,11 @@ function AppContent() {
       <Dashboard
         onClose={() => setDashboardOpen(false)}
         onOpenAnnounce={() => setDashboardOpen(false)}
+        onPasswordChanged={() => {
+          logout()
+          setAuthNotice('Senha alterada. Entre com a nova senha para continuar.')
+          setAuthOpen(true)
+        }}
       />
     )
   }
@@ -67,7 +73,7 @@ function AppContent() {
       </div>
 
       {!isBare && <Footer />}
-      <AuthModal isOpen={authOpen} onClose={() => setAuthOpen(false)} />
+      <AuthModal isOpen={authOpen} notice={authNotice} onClose={() => { setAuthOpen(false); setAuthNotice('') }} />
     </>
   )
 }
