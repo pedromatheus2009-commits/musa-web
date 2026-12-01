@@ -1,0 +1,6 @@
+.env*
+frontend/.env*
+!.env.example
+!frontend/.env.example
+.vercel/
+frontend/tests/

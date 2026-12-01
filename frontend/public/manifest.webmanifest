@@ -1,0 +1,19 @@
+{
+  "name": "Casa Musa · Minha plataforma",
+  "short_name": "Casa Musa",
+  "id": "/?painel=hoje",
+  "start_url": "/?painel=hoje",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#f7f1e6",
+  "theme_color": "#9e3024",
+  "lang": "pt-BR",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

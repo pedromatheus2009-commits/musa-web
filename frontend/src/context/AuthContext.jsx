@@ -14,7 +14,7 @@ export function AuthProvider({ children }) {
     if (!token) { setLoading(false); return }
     authService.me()
       .then(setUser)
-      .catch(() => { localStorage.removeItem('musa_token'); localStorage.removeItem('musa_user') })
+      .catch(() => { setUser(null); localStorage.removeItem('musa_token'); localStorage.removeItem('musa_user') })
       .finally(() => setLoading(false))
   }, [])
 
@@ -37,6 +37,7 @@ export function AuthProvider({ children }) {
   }
 
   function logout() {
+    navigator.serviceWorker?.getRegistration('/').then(r=>r?.pushManager.getSubscription()).then(s=>s?.unsubscribe()).catch(()=>{})
     localStorage.removeItem('musa_token')
     localStorage.removeItem('musa_user')
     setUser(null)
